@@ -12,18 +12,18 @@ class Problems:
         if os.path.exists(self.filePath):
             with open(self.filePath, 'r') as file:
                 self.data = json.load(file) 
-            
+
                 if not self.data:
                     self.data = {}
                     return
                 
-                self.lastId = max(p['id'] for p in self.data);
-                self.data = {p['id']: p for p in self.data} 
+                self.lastId = max(pb['id'] for pb in self.data)
+                self.data = {pb['id']: pb for pb in self.data} 
         else: 
             with open(self.filePath, 'w') as file:
                 json.dump([], file)
                 self.data = {}
-    
+                
     def getProblemById(self, id: int) -> dict:
         if not self.validId(id):
             raise ValueError()
@@ -60,13 +60,19 @@ class Problems:
         if not self.validId(id):
             raise ValueError('id entered in deleteProblem is not valid')
         
-        #TODO: recover recently deleted problems
         deletedProblem = self.data.pop(id, None) 
         if (deletedProblem):
             self.deletedProblems.append(deletedProblem)
 
         self.updateProblemsFile()
-        
+    
+    def recoverDeletedProblems(self):
+        restoredProblems = {pb['id']: pb for pb in self.deletedProblems}
+        self.data.update(restoredProblems)
+
+        self.deletedProblems = []
+        self.updateProblemsFile()
+
     def updateProblemsFile(self) -> None:
         with open(self.filePath, 'w') as file:
             problemsList = list(self.data.values())
@@ -75,5 +81,7 @@ class Problems:
     def validId(self, id: int) -> bool:
         return isinstance(id, int) and id >= 1 and id <= self.lastId
 
-problems = Problems()
-problems.addProblem('tit', 'desc', 'restr', [{'input': '1 2 3', 'output': '5 5 6'}])
+# problems = Problems()
+# problems.addProblem('tit', 'desc', 'restr', [{'input': '1 2 3', 'output': '5 5 6'}])
+# problems.deleteProblem(2)
+# problems.recoverDeletedProblems()
