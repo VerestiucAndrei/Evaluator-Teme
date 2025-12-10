@@ -1,38 +1,11 @@
 [
-    {
-        "id": 1,
-        "title": "tit",
-        "description": "desc",
-        "restrictionsAndSpecifications": "restr",
-        "tests": [
-            {
-                "input": "1 2 3",
-                "output": "5 5 6"
-            }
-        ]
-    },
-    {
-        "id": 2,
-        "title": "tit",
-        "description": "desc",
-        "restrictionsAndSpecifications": "restr",
-        "tests": [
-            {
-                "input": "1 2 3",
-                "output": "5 5 6"
-            }
-        ]
-    },
-    {
-        "id": 3,
-        "title": "tit",
-        "description": "desc",
-        "restrictionsAndSpecifications": "restr",
-        "tests": [
-            {
-                "input": "1 2 3",
-                "output": "5 5 6"
-            }
-        ]
-    }
+  {
+    "id": 1,
+    "titlu": "Suma a două numere",
+    "descriere": "Se citesc două numere. Afișați suma lor.",
+    "teste": [
+      {"input": "2 3", "output": "5"},
+      {"input": "10 20", "output": "30"}
+    ]
+  }
 ]

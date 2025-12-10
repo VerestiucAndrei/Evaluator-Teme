@@ -2,26 +2,31 @@ import os
 import json
 
 class Problems:
-    def __init__(self):
+    def __init__(self) -> None:
         currentDir = os.path.dirname(__file__)
         self.filePath = os.path.join(currentDir, 'problems.json')
-        self.data = {}
+
+        self.deletedProblems = []
         self.lastId = 0
 
         if os.path.exists(self.filePath):
             with open(self.filePath, 'r') as file:
                 self.data = json.load(file) 
-                if not self.data: return
-
-                self.lastId = self.data[-1]['id'];
+            
+                if not self.data:
+                    self.data = {}
+                    return
+                
+                self.lastId = max(p['id'] for p in self.data);
                 self.data = {p['id']: p for p in self.data} 
         else: 
             with open(self.filePath, 'w') as file:
                 json.dump([], file)
+                self.data = {}
     
     def getProblemById(self, id: int) -> dict:
         if not self.validId(id):
-            raise ValueError('id entered in getProblemById is not valid')
+            raise ValueError()
 
         return self.data[id].copy()
     
@@ -49,12 +54,26 @@ class Problems:
 
         self.data[newId] = newProblem
         self.lastId = newId
+        self.updateProblemsFile()
         
-        with open('problems.json', 'w') as file:
-            json.dump(list(self.data.values()), file, indent=4)            
+    def deleteProblem(self, id: int) -> None:
+        if not self.validId(id):
+            raise ValueError('id entered in deleteProblem is not valid')
+        
+        #TODO: recover recently deleted problems
+        deletedProblem = self.data.pop(id, None) 
+        if (deletedProblem):
+            self.deletedProblems.append(deletedProblem)
+
+        self.updateProblemsFile()
+        
+    def updateProblemsFile(self) -> None:
+        with open(self.filePath, 'w') as file:
+            problemsList = list(self.data.values())
+            json.dump(problemsList, file, indent=4)            
 
     def validId(self, id: int) -> bool:
         return isinstance(id, int) and id >= 1 and id <= self.lastId
 
 problems = Problems()
-# problems.addProblem('tit', 'desc', 'restr', [{'input': '1 2 3', 'output': '5 5 6'}])
+problems.addProblem('tit', 'desc', 'restr', [{'input': '1 2 3', 'output': '5 5 6'}])
