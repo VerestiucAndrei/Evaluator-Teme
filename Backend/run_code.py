@@ -154,7 +154,7 @@ def run_on_test(executable_path: Path, input_path: Path, timeout_in_seconds: flo
             }
         
         except subprocess.TimeoutExpired as time_limit:
-            time_elapsed = time.perf_counter - time_of_program_start
+            time_elapsed = time.perf_counter() - time_of_program_start
             # Program exceeded time limit
 
             return {
