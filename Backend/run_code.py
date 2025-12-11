@@ -23,7 +23,7 @@ def compile_cpp(source_path: Path, ouput_path: Path) -> dict:
     if not source_path.exists():
         return {
             "success": False,
-            "error": "Fisierul sursa nu exista",
+            "error": "Source file doesn't exist.",
             "stdout": "",
             "stderr": "",
             "cmd": None,
@@ -34,7 +34,7 @@ def compile_cpp(source_path: Path, ouput_path: Path) -> dict:
     if shutil.which("g++") is None:
         return {
             "success": False,
-            "error": "Nu s-a gasit g++",
+            "error": "g++ not found.",
             "stdout": "",
             "stderr": "",
             "cmd": None,
@@ -65,7 +65,7 @@ def compile_cpp(source_path: Path, ouput_path: Path) -> dict:
         if is_successful:
             return_error = None
         else:
-            return_error = "Compilare esuata"
+            return_error = "Compilation failed"
         
         return {
             "success": (result.returncode == 0),
@@ -80,7 +80,7 @@ def compile_cpp(source_path: Path, ouput_path: Path) -> dict:
         # Compiler failed due to something unexpected
         return {
             "success": False,
-            "error": f"Eroare la rularea compilatorului: {Exception}",
+            "error": f"Compile error: {Exception}",
             "stdout": "",
             "stderr": "",
             "cmd": cmd,
