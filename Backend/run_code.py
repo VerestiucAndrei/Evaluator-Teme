@@ -23,7 +23,7 @@ def compile_cpp(source_path: Path, ouput_path: Path) -> dict:
     if not source_path.exists():
         return {
             "success": False,
-            "error": "Source file doesn't exist.",
+            "error": "Source file doesn't exist",
             "stdout": "",
             "stderr": "",
             "cmd": None,
@@ -34,7 +34,7 @@ def compile_cpp(source_path: Path, ouput_path: Path) -> dict:
     if shutil.which("g++") is None:
         return {
             "success": False,
-            "error": "g++ not found.",
+            "error": "g++ not found",
             "stdout": "",
             "stderr": "",
             "cmd": None,
@@ -86,3 +86,57 @@ def compile_cpp(source_path: Path, ouput_path: Path) -> dict:
             "cmd": cmd,
             "returncode": None
         }
+    
+
+'''
+    Dict ul va fi de forma
+    {
+        "status": 
+        "exit_code":
+        "time":
+        "stdout":
+        "stderr":
+    }
+'''
+import time
+
+def run_test(executable_path: Path, input_path: Path, timeout_in_seconds: float = 2.0) -> dict:
+
+    executable_path = Path(executable_path)
+    input_path = Path(input_path)
+
+    # Check if files exist
+    if not executable_path.exists():
+        return {
+            "status": "Executable file doesn't exist",
+            "exit_code": None,
+            "time": 0.0,
+            "stdout": None,
+            "stderr": None
+        }
+    
+    if not input_path.exists():
+        return {
+            "status": "Input file doesn't exist",
+            "exit_code": None,
+            "time": 0.0,
+            "stdout": None,
+            "stderr": None
+        }
+    
+    cmd = [str(executable_path)]
+
+    # Open input file and run program
+    with open(input_path,"r") as fin:
+        time_of_program_start = time.perf_counter()
+        
+        try:
+            result = subprocess.run(
+                cmd,
+                stdin = fin,
+                capture_output = True,
+                text = True,
+                timeout = timeout_in_seconds
+            )
+            time_elapsed = time.perf_counter() - time_of_program_start
+
