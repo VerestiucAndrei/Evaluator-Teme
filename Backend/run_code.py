@@ -100,7 +100,7 @@ def compile_cpp(source_path: Path, ouput_path: Path) -> dict:
 '''
 import time
 
-def run_test(executable_path: Path, input_path: Path, timeout_in_seconds: float = 2.0) -> dict:
+def run_on_test(executable_path: Path, input_path: Path, timeout_in_seconds: float = 2.0) -> dict:
 
     executable_path = Path(executable_path)
     input_path = Path(input_path)
