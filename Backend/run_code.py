@@ -140,3 +140,27 @@ def run_test(executable_path: Path, input_path: Path, timeout_in_seconds: float 
             )
             time_elapsed = time.perf_counter() - time_of_program_start
 
+            if result.returncode == 0:
+                status = "OK"
+            else:
+                status = "Runtime error"
+
+            return {
+                "status": status,
+                "exit_code": result.returncode,
+                "time": time_elapsed,
+                "stdout": result.stdout,
+                "stderr":result.stderr
+            }
+        
+        except subprocess.TimeoutExpired as time_limit:
+            time_elapsed = time.perf_counter - time_of_program_start
+            # Program exceeded time limit
+
+            return {
+                "status": "Time limit exceeded",
+                "exit_code": None,
+                "time": time_elapsed,
+                "stdout": time_limit.stdout,
+                "stderr": time_limit.stderr
+            }
