@@ -3,85 +3,114 @@ import json
 
 class Problems:
     def __init__(self) -> None:
-        currentDir = os.path.dirname(__file__)
-        self.filePath = os.path.join(currentDir, 'problems.json')
+        absolute_path = os.path.abspath(__file__)
+        current_dir = os.path.dirname(absolute_path)
+        self.active_path = os.path.join(current_dir, 'problems.json')
+        self.archived_path = os.path.join(current_dir, 'archived_problems.json')
 
-        self.deletedProblems = []
-        self.lastId = 0
+        self.data = self._load_data(self.active_path)
+        self.archived_data = self._load_data(self.archived_path)
 
-        if os.path.exists(self.filePath):
-            with open(self.filePath, 'r') as file:
-                self.data = json.load(file) 
-
-                if not self.data:
-                    self.data = {}
-                    return
-                
-                self.lastId = max(pb['id'] for pb in self.data)
-                self.data = {pb['id']: pb for pb in self.data} 
-        else: 
-            with open(self.filePath, 'w') as file:
+        active_ids = list(self.data.keys())
+        archived_ids = list(self.archived_data.keys())
+        all_ids = active_ids + archived_ids
+        
+        if all_ids:
+            self.last_id = max(all_ids)
+        else:
+            self.last_id = 0
+    
+    def _load_data(self, filepath: str) -> dict:
+        if not os.path.exists(filepath):
+            with open(filepath, 'w') as file:
                 json.dump([], file)
-                self.data = {}
+            return {}
+
+        with open(filepath, 'r') as file:
+            try:
+                raw_list = json.load(file)
+            except json.JSONDecodeError:
+                return {}
                 
-    def getProblemById(self, id: int) -> dict:
-        if not self.validId(id):
+            if not raw_list:
+                return {}
+
+            return {pb['id']: pb for pb in raw_list}
+
+    def _save_to_file(self, data_dict: dict, filepath: str) -> None:
+        with open(filepath, 'w') as file:
+            json.dump(list(data_dict.values()), file, indent=4)
+
+    def get_problem_by_id(self, id: int) -> dict:
+        if not self.valid_id(id):
             raise ValueError()
 
         return self.data[id].copy()
     
-    def addProblem(self, title: str, description: str, restrictionsAndSpecs: str, tests: list) -> None:        
+    def add_problem(self, title: str, description: str, restrictions_and_specs: str, tests: list) -> None:        
         if not isinstance(title, str) or not title:
-            raise ValueError('title entered in addProblem is not valid')
+            raise ValueError('title entered in add_problem is not valid')
         
         if not isinstance(description, str) or not description:
-            raise ValueError('description entered in addProblem is not valid')
+            raise ValueError('description entered in add_problem is not valid')
         
-        if not isinstance(restrictionsAndSpecs, str) or not restrictionsAndSpecs:
-            raise ValueError('restrictionsAndSpecs entered in addProblem is not valid')
+        if not isinstance(restrictions_and_specs, str) or not restrictions_and_specs:
+            raise ValueError('restrictions_and_specs entered in add_problem is not valid')
 
         if not isinstance(tests, list) or not tests:
-            raise ValueError('tests entered in addProblem is not valid')
+            raise ValueError('tests entered in add_problem is not valid')
         
-        newId = self.lastId + 1
-        newProblem = {
-            'id': newId,
+        new_id = self.last_id + 1
+        
+        new_problem = {
+            'id': new_id,
             'title': title,
             'description': description,
-            'restrictionsAndSpecifications': restrictionsAndSpecs,
+            'restrictionsAndSpecifications': restrictions_and_specs,
             'tests': tests
         }
 
-        self.data[newId] = newProblem
-        self.lastId = newId
-        self.updateProblemsFile()
+        self.data[new_id] = new_problem
+        self.last_id = new_id
+        self._save_to_file(self.data, self.active_path)
         
-    def deleteProblem(self, id: int) -> None:
-        if not self.validId(id):
-            raise ValueError('id entered in deleteProblem is not valid')
+    def delete_problem(self, id: int) -> None:
+        if not self.valid_id(id):
+            raise ValueError('id entered in delete_problem is not valid')
         
-        deletedProblem = self.data.pop(id, None) 
-        if (deletedProblem):
-            self.deletedProblems.append(deletedProblem)
-
-        self.updateProblemsFile()
+        deleted_problem = self.archived_data.pop(id, None) 
+        if deleted_problem:
+            self._save_to_file(self.archived_data, self.archived_path)
     
-    def recoverDeletedProblems(self):
-        restoredProblems = {pb['id']: pb for pb in self.deletedProblems}
-        self.data.update(restoredProblems)
+    def archive_problem(self, id: int) -> None:
+        if not self.valid_id(id):
+            raise ValueError('id entered in archive_problem is not valid')
+        
+        archived_problem = self.data.pop(id, None)
+        if not archived_problem: 
+            return 
 
-        self.deletedProblems = []
-        self.updateProblemsFile()
+        self.archived_data[id] = archived_problem
+        self._save_to_file(self.data, self.active_path)
+        self._save_to_file(self.archived_data, self.archived_path)
 
-    def updateProblemsFile(self) -> None:
-        with open(self.filePath, 'w') as file:
-            problemsList = list(self.data.values())
-            json.dump(problemsList, file, indent=4)            
+    def unarchive_problem(self, id: int) -> None:
+        if not isinstance(id, int) or id < 1:
+            raise ValueError('id entered in unarchive_problem is not valid')
+    
+        searched_problem = self.archived_data.pop(id, None)
 
-    def validId(self, id: int) -> bool:
-        return isinstance(id, int) and id >= 1 and id <= self.lastId
+        if searched_problem is None:
+            raise ValueError('the archived problem was not found')
+        
+        self.data[id] = searched_problem
+        self._save_to_file(self.data, self.active_path)
+        self._save_to_file(self.archived_data, self.archived_path)
+        
+    def valid_id(self, id: int) -> bool:
+        return isinstance(id, int) and id >= 1 and id <= self.last_id
 
-# problems = Problems()
-# problems.addProblem('tit', 'desc', 'restr', [{'input': '1 2 3', 'output': '5 5 6'}])
-# problems.deleteProblem(2)
-# problems.recoverDeletedProblems()
+problems = Problems()
+# problems.add_problem('tit', 'desc', 'restr', [{'input': '1 2 3', 'output': '5 5 6'}])
+# problems.archive_problem(2)
+# problems.delete_problem(2)
