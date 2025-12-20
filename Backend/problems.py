@@ -1,116 +1,112 @@
 import os
 import json
+import shutil
 
 class Problems:
     def __init__(self) -> None:
-        absolute_path = os.path.abspath(__file__)
-        current_dir = os.path.dirname(absolute_path)
+        current_dir = os.path.dirname(os.path.abspath(__file__))
         self.active_path = os.path.join(current_dir, 'problems.json')
         self.archived_path = os.path.join(current_dir, 'archived_problems.json')
+        self.tests_base_dir = os.path.join(current_dir, 'tests_data')
 
-        self.data = self._load_data(self.active_path)
-        self.archived_data = self._load_data(self.archived_path)
+        if not os.path.exists(self.tests_base_dir):
+            os.makedirs(self.tests_base_dir)
 
-        active_ids = list(self.data.keys())
-        archived_ids = list(self.archived_data.keys())
-        all_ids = active_ids + archived_ids
-        
-        if all_ids:
-            self.last_id = max(all_ids)
-        else:
-            self.last_id = 0
-    
-    def _load_data(self, filepath: str) -> dict:
+        self.data = self._load_json(self.active_path)
+        self.archived_data = self._load_json(self.archived_path)
+
+        all_ids = list(self.data.keys()) + list(self.archived_data.keys())
+        self.last_id = max(all_ids) if all_ids else 0
+
+    def _load_json(self, filepath: str) -> dict:
         if not os.path.exists(filepath):
-            with open(filepath, 'w') as file:
-                json.dump([], file)
+            with open(filepath, 'w') as f:
+                json.dump([], f)
             return {}
-
-        with open(filepath, 'r') as file:
-            try:
-                raw_list = json.load(file)
-            except json.JSONDecodeError:
-                return {}
-                
-            if not raw_list:
-                return {}
-
-            return {pb['id']: pb for pb in raw_list}
-
-    def _save_to_file(self, data_dict: dict, filepath: str) -> None:
-        with open(filepath, 'w') as file:
-            json.dump(list(data_dict.values()), file, indent=4)
-
-    def get_problem_by_id(self, id: int) -> dict:
-        if not self.valid_id(id):
-            raise ValueError()
-
-        return self.data[id].copy()
-    
-    def add_problem(self, title: str, description: str, restrictions_and_specs: str, tests: list) -> None:        
-        if not isinstance(title, str) or not title:
-            raise ValueError('title entered in add_problem is not valid')
         
-        if not isinstance(description, str) or not description:
-            raise ValueError('description entered in add_problem is not valid')
-        
-        if not isinstance(restrictions_and_specs, str) or not restrictions_and_specs:
-            raise ValueError('restrictions_and_specs entered in add_problem is not valid')
+        with open(filepath, 'r') as f:
+            raw_list = json.load(f)
+            problems_dict = {pb['id']: pb for pb in raw_list}
+            
+        return problems_dict
 
-        if not isinstance(tests, list) or not tests:
-            raise ValueError('tests entered in add_problem is not valid')
-        
+    def _save_json(self, data_dict: dict, filepath: str) -> None:
+        with open(filepath, 'w') as f:
+            json.dump(list(data_dict.values()), f, indent=4)
+
+    def add_problem(self, title: str, description: str, specs: str, test_file_paths: list, checker_source_path: str = None) -> None:
         new_id = self.last_id + 1
+        prob_dir = os.path.join(self.tests_base_dir, str(new_id))
+        os.makedirs(prob_dir, exist_ok=True)
+
+        checker_filename = None
+        if checker_source_path and os.path.exists(checker_source_path):
+            checker_filename = "checker.py"
+            shutil.copy2(checker_source_path, os.path.join(prob_dir, checker_filename))
+
+        in_files = sorted([p for p in test_file_paths if p.endswith('.in')])
+        out_files = sorted([p for p in test_file_paths if p.endswith('.out')])
         
+        test_count = 0
+        for in_path in in_files:
+            base_name = os.path.basename(in_path).replace('.in', '')
+            # matching .out file
+            matching_out = next((p for p in out_files if os.path.basename(p) == f"{base_name}.out"), None)
+            
+            if matching_out:
+                test_count += 1
+                shutil.copy2(in_path, os.path.join(prob_dir, f"{test_count}.in"))
+                shutil.copy2(matching_out, os.path.join(prob_dir, f"{test_count}.out"))
+
         new_problem = {
             'id': new_id,
             'title': title,
             'description': description,
-            'restrictionsAndSpecifications': restrictions_and_specs,
-            'tests': tests
+            'specs': specs,
+            'checker_script': checker_filename,
+            'test_count': test_count
         }
 
         self.data[new_id] = new_problem
         self.last_id = new_id
-        self._save_to_file(self.data, self.active_path)
-        
-    def delete_problem(self, id: int) -> None:
-        if not self.valid_id(id):
-            raise ValueError('id entered in delete_problem is not valid')
-        
-        deleted_problem = self.archived_data.pop(id, None) 
-        if deleted_problem:
-            self._save_to_file(self.archived_data, self.archived_path)
-    
-    def archive_problem(self, id: int) -> None:
-        if not self.valid_id(id):
-            raise ValueError('id entered in archive_problem is not valid')
-        
-        archived_problem = self.data.pop(id, None)
-        if not archived_problem: 
-            return 
+        self._save_json(self.data, self.active_path)
 
-        self.archived_data[id] = archived_problem
-        self._save_to_file(self.data, self.active_path)
-        self._save_to_file(self.archived_data, self.archived_path)
-
-    def unarchive_problem(self, id: int) -> None:
-        if not isinstance(id, int) or id < 1:
-            raise ValueError('id entered in unarchive_problem is not valid')
-    
-        searched_problem = self.archived_data.pop(id, None)
-
-        if searched_problem is None:
-            raise ValueError('the archived problem was not found')
+    def get_problem_by_id(self, prob_id: int) -> dict:
+        if prob_id not in self.data:
+            raise ValueError("Problem not found")
         
-        self.data[id] = searched_problem
-        self._save_to_file(self.data, self.active_path)
-        self._save_to_file(self.archived_data, self.archived_path)
+        problem = self.data[prob_id].copy()
+        prob_dir = os.path.join(self.tests_base_dir, str(prob_id))
         
-    def valid_id(self, id: int) -> bool:
-        return isinstance(id, int) and id >= 1 and id <= self.last_id
+        if problem.get('checker_script'):
+            problem['checker_full_path'] = os.path.join(prob_dir, problem['checker_script'])
+        
+        # load tests paths for the evaluator
+        tests = []
+        for i in range(1, problem['test_count'] + 1):
+            tests.append({
+                'input': os.path.join(prob_dir, f"{i}.in"),
+                'output': os.path.join(prob_dir, f"{i}.out")
+            })
+        problem['tests'] = tests
+        return problem
 
-problems = Problems()
-# problems.add_problem('tit', 'desc', 'restr', [{'input': '1 2 3', 'output': '5 5 6'}])
-# problems.archive_problem(2)
-# problems.delete_problem(2)
+    def delete_problem(self, prob_id: int) -> None:
+        if prob_id in self.archived_data:
+            self.archived_data.pop(prob_id)
+            self._save_json(self.archived_data, self.archived_path)
+
+            problem_file = os.path.join(self.tests_base_dir, str(prob_id))
+            shutil.rmtree(problem_file, ignore_errors=True)
+        else:
+            raise ValueError("Only archived problems can be deleted")
+
+    def archive_problem(self, prob_id: int) -> None:
+        if prob_id in self.data:
+            pb = self.data.pop(prob_id)
+            self.archived_data[prob_id] = pb
+            self._save_json(self.data, self.active_path)
+            self._save_json(self.archived_data, self.archived_path)
+
+    def valid_id(self, prob_id: int) -> bool:
+        return prob_id in self.data or prob_id in self.archived_data
