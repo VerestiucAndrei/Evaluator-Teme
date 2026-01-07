@@ -1,3 +1,5 @@
+from normalize_output import normalize_output
+
 def check_output(program_output: str, test_output: str) -> str:
     # Compares program output to expected output
 
