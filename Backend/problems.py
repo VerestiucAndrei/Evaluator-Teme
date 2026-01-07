@@ -107,6 +107,19 @@ class Problems:
             self.archived_data[prob_id] = pb
             self._save_json(self.data, self.active_path)
             self._save_json(self.archived_data, self.archived_path)
+    
+    def unarchive_problem(self, prob_id: int) -> None:
+        """Muta o problema din arhiva inapoi in lista activa."""
+        if prob_id in self.archived_data:
+            # Mutam datele
+            pb = self.archived_data.pop(prob_id)
+            self.data[prob_id] = pb
+            
+            # Salvam ambele fisiere JSON
+            self._save_json(self.data, self.active_path)
+            self._save_json(self.archived_data, self.archived_path)
+        else:
+            raise ValueError("Problem not found in archive")
 
     def valid_id(self, prob_id: int) -> bool:
         return prob_id in self.data or prob_id in self.archived_data
