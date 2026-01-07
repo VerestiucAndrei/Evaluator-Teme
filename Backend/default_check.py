@@ -6,7 +6,7 @@ from normalize_output import normalize_output
     custom checker isnt present.
 '''
 
-def default_check(program_output: str, expected_output: str) -> str:
+def default_check(program_output: str, input_data: str, expected_output: str) -> str:
     # Compares program output to expected output
 
     actual_output = normalize_output(program_output)
