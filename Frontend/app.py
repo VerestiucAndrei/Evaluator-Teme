@@ -80,7 +80,9 @@ class App:
         tk.Label(header, text="Test", width=10, font=("Arial", 10, "bold")).pack(side="left")
         tk.Label(header, text="Message", width=40, font=("Arial", 10, "bold"), anchor="w").pack(side="left")
         tk.Label(header, text="Score", width=10, font=("Arial", 10, "bold")).pack(side="left")
-        # tk.Label(header, text=f"Total Score: {self.current_score}", width=10, font=("Arial", 10, "bold")).pack(side="right")
+
+        self.score_label = tk.Label(header, text=f"Total Score:", width=10, font=("Arial", 10, "bold"))
+        self.score_label.pack(side="right", fill='x', expand=True)
 
         self.rows_container = tk.Frame(self.results_frame)
         self.rows_container.pack(fill="both", expand=True)
@@ -170,7 +172,6 @@ class App:
         self._refresh_problems_list()
 
     def _handle_evaluation(self):
-
         if self.selected_problem_var is None:
             return
 
@@ -188,31 +189,25 @@ class App:
             source_path
         )
 
-
         for widget in self.rows_container.winfo_children():
             widget.destroy()
-
-        results_table = []
-        # Populate results table
-        results_table = []
-
-        for res in results:
-            results_table.append((
-                f"Test {res['test']}",
-                res["verdict"],
-                f"{res['score']}p"
-            ))
-
-
         
-        for t, m, s in results_table:
+        final_score = 0
+        for t, m, s in results:
+            final_score += s
+
             row = tk.Frame(self.rows_container)
             row.pack(fill="x", pady=2)
             tk.Label(row, text=t, width=10).pack(side="left")
             tk.Label(row, text=m, width=40, anchor="w").pack(side="left")
-            tk.Label(row, text=s, width=10).pack(side="left")
+            tk.Label(row, text=f"{s}p", width=10).pack(side="left")
+
+        if final_score > 99.9:
+            final_score = 100
+            
+        self.score_label.config(text=f"Total Score: {final_score:.2f}p")
 
 if __name__ == "__main__":
     root = tk.Tk()
     app = App(root)
-    root.mainloop()
+    root.mainloop()  
