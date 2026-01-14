@@ -4,8 +4,8 @@ import problems
 import sys, os
 from read_text_from_file import read_text_from_file
 from default_check import default_check
-from load_checker import load_checker
 from select_checker import select_checker
+from get_binary_path import get_binary_path
 
 # Setup
 currentDir = os.path.dirname(__file__)
@@ -16,7 +16,7 @@ checker_location = Path("C:/Users/andre/Desktop/projects/ip/Surse si teste proie
 # Read file names
 source = str(input("Introdu nume fisier sursa: ").strip())
 source_path = source_location / source
-binary_path = source_path.with_suffix(".exe")
+binary_path = get_binary_path(source_path)
 
 input_text = str(input("Introdu nume fisier input test: ").strip())
 input_path = test_location / input_text
