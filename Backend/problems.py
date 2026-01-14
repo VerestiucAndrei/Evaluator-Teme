@@ -11,7 +11,12 @@ class Problems:
 
         if not os.path.exists(self.tests_base_dir):
             os.makedirs(self.tests_base_dir)
+        
+        self._reload_data()
 
+    # Relate data reuploads the data from the JSON files
+    # It's useful when the admin modified the files
+    def _reload_data(self): 
         self.data = self._load_json(self.active_path)
         self.archived_data = self._load_json(self.archived_path)
 
@@ -71,26 +76,6 @@ class Problems:
         self.last_id = new_id
         self._save_json(self.data, self.active_path)
 
-    def get_problem_by_id(self, prob_id: int) -> dict:
-        if prob_id not in self.data:
-            raise ValueError("Problem not found")
-        
-        problem = self.data[prob_id].copy()
-        prob_dir = os.path.join(self.tests_base_dir, str(prob_id))
-        
-        if problem.get('checker_script'):
-            problem['checker_full_path'] = os.path.join(prob_dir, problem['checker_script'])
-        
-        # load tests paths for the evaluator
-        tests = []
-        for i in range(1, problem['test_count'] + 1):
-            tests.append({
-                'input': os.path.join(prob_dir, f"{i}.in"),
-                'output': os.path.join(prob_dir, f"{i}.out")
-            })
-        problem['tests'] = tests
-        return problem
-
     def delete_problem(self, prob_id: int) -> None:
         if prob_id in self.archived_data:
             self.archived_data.pop(prob_id)
@@ -109,13 +94,10 @@ class Problems:
             self._save_json(self.archived_data, self.archived_path)
     
     def unarchive_problem(self, prob_id: int) -> None:
-        """Muta o problema din arhiva inapoi in lista activa."""
         if prob_id in self.archived_data:
-            # Mutam datele
             pb = self.archived_data.pop(prob_id)
             self.data[prob_id] = pb
             
-            # Salvam ambele fisiere JSON
             self._save_json(self.data, self.active_path)
             self._save_json(self.archived_data, self.archived_path)
         else:
