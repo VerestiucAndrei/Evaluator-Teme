@@ -51,6 +51,12 @@ class Problems:
 
         in_files = sorted([p for p in test_file_paths if p.endswith('.in')])
         out_files = sorted([p for p in test_file_paths if p.endswith('.out')])
+
+        if not in_files:
+            raise Exception("You have to add at least one input file")
+        
+        if not out_files:
+            raise Exception("You have to add at least one output file")
         
         test_count = 0
         for in_path in in_files:
@@ -58,10 +64,14 @@ class Problems:
             # matching .out file
             matching_out = next((p for p in out_files if os.path.basename(p) == f"{base_name}.out"), None)
             
+            test_count += 1
+            shutil.copy2(in_path, os.path.join(prob_dir, f"{test_count}.in"))
+
             if matching_out:
-                test_count += 1
-                shutil.copy2(in_path, os.path.join(prob_dir, f"{test_count}.in"))
                 shutil.copy2(matching_out, os.path.join(prob_dir, f"{test_count}.out"))
+            elif checker_source_path is None:
+                shutil.rmtree(prob_dir) 
+                raise Exception('You have to enter either pairs of i/o files either input files + checker script')
 
         new_problem = {
             'id': new_id,

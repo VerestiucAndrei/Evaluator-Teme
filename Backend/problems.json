@@ -1,0 +1,18 @@
+[
+    {
+        "id": 1,
+        "title": "Suma",
+        "description": "Suma a doua numere naturale a,b",
+        "specs": "0 <= a,b < 2,147,483,647",
+        "checker_script": "checker.py",
+        "test_count": 4
+    },
+    {
+        "id": 2,
+        "title": "ComponenteConexe1",
+        "description": "Se d\u0103 lista muchiilor unui graf neorientat. S\u0103 se determine num\u0103rul minim de muchii care trebuie ad\u0103ugate pentru ca graful s\u0103 devin\u0103 conex, precum \u0219i un set de asemenea muchii.\n\nFi\u015fierul de intrare con\u0163ine pe prima linie num\u0103rul n, reprezent\u00e2nd num\u0103rul de v\u00e2rfuri ale grafului. Fiecare dintre urm\u0103toarele linii con\u021bine c\u00e2te o pereche de numere i j, cu semnifica\u021bia c\u0103 exist\u0103 muchie \u00eentre i \u0219i j.\n\nFi\u015fierul de va con\u0163ine pe prima linie num\u0103rul NR de muchii ce trebuie ad\u0103ugate. Fiecare dintre urm\u0103toarele NR linii va con\u021bine c\u00e2te o muchie x y, care trebuie ad\u0103ugat\u0103 pentru ca graful s\u0103 devin\u0103 conex.",
+        "specs": "1 \u2264 n \u2264 100\n1 \u2264 i,j \u2264 n\n\u00een fi\u0219ierul de intrare muchiile se pot repeta",
+        "checker_script": null,
+        "test_count": 8
+    }
+]

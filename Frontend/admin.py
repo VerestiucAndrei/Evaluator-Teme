@@ -68,7 +68,6 @@ class AdminApp:
         self.scrollbar.pack(side="right", fill="y")
 
     def _refresh_problem_list(self):
-        """Reincarca lista de probleme active."""
         for widget in self.scrollable_frame.winfo_children():
             widget.destroy()
 
@@ -171,8 +170,7 @@ class AdminApp:
                 btn_restore.pack(side="left", padx=2)
 
                 # DELETE
-                btn_delete = tk.Button(btn_frame, text="Delete Forever", fg="red",
-                                       command=lambda pid=pb_id: delete_forever(pid))
+                btn_delete = tk.Button(btn_frame, text="Delete Forever", fg="red", command=lambda pid=pb_id: delete_forever(pid))
                 btn_delete.pack(side="left", padx=2)
 
         def restore_problem(pb_id):
@@ -215,7 +213,9 @@ class AdminApp:
         text_specs = scrolledtext.ScrolledText(add_win, height=3)
         text_specs.pack(fill="x", padx=20, pady=5)
 
-        tk.Label(add_win, text="Test Files (.in and .out):", font=("Arial", 10, "bold")).pack(anchor="w", padx=20, pady=(10, 0))
+        tk.Label(add_win, text="Test files:", font=("Arial", 10, "bold")).pack(anchor="w", padx=20, pady=(10, 0))
+        text = "pairs of .in and .out files with the same name or just input files if you add a checker script"
+        tk.Label(add_win, text=text, font=("Arial", 10, "bold"), fg="red").pack(anchor="w", padx=20, pady=(10, 0))
         
         tests_frame = tk.Frame(add_win)
         tests_frame.pack(fill="x", padx=20, pady=5)

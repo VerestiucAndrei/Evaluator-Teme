@@ -179,8 +179,6 @@ class App:
         if not source_path:
             return
 
-        # Call backend evaluator
-
         selected_problem = self.selected_problem_var.get()
         selected_problem = int(selected_problem.split(':')[0])
         results = evaluate_problem(
@@ -202,7 +200,7 @@ class App:
             tk.Label(row, text=m, width=40, anchor="w").pack(side="left")
             tk.Label(row, text=f"{s}p", width=10).pack(side="left")
 
-        if final_score > 99.9:
+        if final_score >= 99.9:
             final_score = 100
             
         self.score_label.config(text=f"Total Score: {final_score:.2f}p")
