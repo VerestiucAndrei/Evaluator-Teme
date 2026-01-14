@@ -33,8 +33,7 @@ class AdminApp:
         btn_back.pack(side="left", padx=10)
 
         # ADD BUTTON
-        btn_add = tk.Button(toolbar, text="+ Add New Problem", font=("Arial", 11, "bold"), 
-                            command=self._open_add_window)
+        btn_add = tk.Button(toolbar, text="Add New Problem", font=("Arial", 11, "bold"), command=self._open_add_window)
         btn_add.pack(side="left", padx=5)
 
         # ARCHIVE BUTTON
@@ -83,8 +82,8 @@ class AdminApp:
             self._create_row(pb_id, pb_data)
 
     def _create_row(self, pb_id, pb_data):
-        row_frame = tk.Frame(self.scrollable_frame, pady=5, bd=1, relief="solid")
-        row_frame.pack(fill="x", pady=2, padx=5)
+        row_frame = tk.Frame(self.scrollable_frame, pady=5)
+        row_frame.pack(fill="x", expand=True, pady=2, padx=5)
 
         tk.Label(row_frame, text=str(pb_id), width=5, anchor="w").pack(side="left", padx=5)
         
@@ -94,44 +93,39 @@ class AdminApp:
         actions_frame = tk.Frame(row_frame)
         actions_frame.pack(side="right", padx=5)
 
-        btn_edit = tk.Button(actions_frame, text="Edit", width=8, command=lambda id=pb_id: self._edit_problem(id))
-        btn_edit.pack(side="left", padx=2)
+        # btn_edit = tk.Button(actions_frame, text="Edit", width=8, command=lambda id=pb_id: self._edit_problem(id))
+        # btn_edit.pack(side="left", padx=2)
 
-        btn_archive = tk.Button(actions_frame, text="Archive", width=8,
-                                command=lambda id=pb_id: self._archive_problem(id))
+        btn_archive = tk.Button(actions_frame, text="Archive", width=8, command=lambda id=pb_id: self._archive_problem(id))
         btn_archive.pack(side="left", padx=2)
 
     # MAIN PAGE
     def _archive_problem(self, prob_id):
-        confirm = messagebox.askyesno("Confirm Archive", f"Are you sure you want to archive problem {prob_id}?")
-        if confirm:
-            try:
-                self.backend.archive_problem(prob_id)
-                self._refresh_problem_list() 
-            except Exception as e:
-                messagebox.showerror("Error", str(e))
+        self.backend.archive_problem(prob_id)
+        self._refresh_problem_list() 
 
-    def _edit_problem(self, prob_id):
-        edit_pb_win = tk.Toplevel(self.root)
-        edit_pb_win.title("Edit problem")
-        edit_pb_win.geometry("700x500")
+    # def _edit_problem(self, prob_id):
+    #     edit_pb_win = tk.Toplevel(self.root)
+    #     edit_pb_win.title("Edit problem")
+    #     edit_pb_win.geometry("700x500")
 
-        problem = self.backend.data[prob_id]
+    #     problem = self.backend.data[prob_id]
 
-        tk.Label(edit_pb_win, text="Title:", font=("Arial", 10, "bold")).pack(anchor="w", padx=20, pady=(10, 0))
-        entry_title = tk.Entry(edit_pb_win, width=50)
-        entry_title.insert(0, problem['title'])
-        entry_title.pack(anchor="nw", padx=20, pady=5)
+    #     tk.Label(edit_pb_win, text="Title:", font=("Arial", 10, "bold")).pack(anchor="w", padx=20, pady=(10, 0))
+    #     entry_title = tk.Entry(edit_pb_win, width=50)
+    #     entry_title.insert(0, problem['title'])
+    #     entry_title.pack(anchor="nw", padx=20, pady=5)
 
-        tk.Label(edit_pb_win, text="Description:", font=("Arial", 10, "bold")).pack(anchor="w", padx=20, pady=(10, 0))
-        text_desc = scrolledtext.ScrolledText(edit_pb_win, height=7)
-        text_desc.insert(tk.END, problem['description'])
-        text_desc.pack(fill="x", padx=20, pady=5)
+    #     tk.Label(edit_pb_win, text="Description:", font=("Arial", 10, "bold")).pack(anchor="w", padx=20, pady=(10, 0))
+    #     text_desc = scrolledtext.ScrolledText(edit_pb_win, height=7)
+    #     text_desc.insert(tk.END, problem['description'])
+    #     text_desc.pack(fill="x", padx=20, pady=5)
 
-        tk.Label(edit_pb_win, text="Restrictions / Specifications:", font=("Arial", 10, "bold")).pack(anchor="w", padx=20, pady=(10, 0))
-        text_specs = scrolledtext.ScrolledText(edit_pb_win, height=5)
-        text_specs.insert(tk.END, problem['specs'])
-        text_specs.pack(fill="x", padx=20, pady=5)
+    #     tk.Label(edit_pb_win, text="Restrictions / Specifications:", font=("Arial", 10, "bold")).pack(anchor="w", padx=20, pady=(10, 0))
+    #     text_specs = scrolledtext.ScrolledText(edit_pb_win, height=5)
+    #     text_specs.insert(tk.END, problem['specs'])
+    #     text_specs.pack(fill="x", padx=20, pady=5)
+  
 
     def _open_archive_window(self):
         archive_win = tk.Toplevel(self.root)
