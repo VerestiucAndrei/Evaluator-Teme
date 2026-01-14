@@ -12,6 +12,7 @@ if backend_path not in sys.path:
 
 from problems import Problems
 from admin import AdminApp
+from evaluate_problem import evaluate_problem
 
 class App:
     def __init__(self, root):
@@ -169,11 +170,42 @@ class App:
         self._refresh_problems_list()
 
     def _handle_evaluation(self):
+
+        if self.selected_problem_var is None:
+            return
+
+        source_path = self.path_entry.get()
+        if not source_path:
+            return
+
+        # Call backend evaluator
+
+        selected_problem = self.selected_problem_var.get()
+        selected_problem = int(selected_problem.split(':')[0])
+        results = evaluate_problem(
+            self.backend,
+            selected_problem,
+            source_path
+        )
+
+
         for widget in self.rows_container.winfo_children():
             widget.destroy()
 
-        dummy_results = [("Test 1", "Implementation Pending...", "0p")]
-        for t, m, s in dummy_results:
+        results_table = []
+        # Populate results table
+        results_table = []
+
+        for res in results:
+            results_table.append((
+                f"Test {res['test']}",
+                res["verdict"],
+                f"{res['score']}p"
+            ))
+
+
+        
+        for t, m, s in results_table:
             row = tk.Frame(self.rows_container)
             row.pack(fill="x", pady=2)
             tk.Label(row, text=t, width=10).pack(side="left")

@@ -4,6 +4,7 @@ from run_code import compile_cpp, run_on_test
 from read_text_from_file import read_text_from_file
 from default_check import default_check
 from load_checker import load_checker
+from get_binary_path import get_binary_path
 
 
 def evaluate_problem(problems, prob_id: int, source_path: str) -> list[dict]:
@@ -14,7 +15,7 @@ def evaluate_problem(problems, prob_id: int, source_path: str) -> list[dict]:
     if problem is None:
         return results
 
-    tests_dir = Path(problem["tests_dir"])
+    tests_dir = Path(f"tests_data/{str(prob_id)}")
 
     # Select checker
     if problem.get("checker_path"):
@@ -25,7 +26,8 @@ def evaluate_problem(problems, prob_id: int, source_path: str) -> list[dict]:
         use_default = True
 
     # Compile
-    compile_result = compile_cpp(Path(source_path))
+    binary_path = get_binary_path(source_path)
+    compile_result = compile_cpp(Path(source_path),binary_path)
     if not compile_result["success"]:
         # all tests fail on compile error
         for i, _ in enumerate(sorted(tests_dir.glob("*.in")), start=1):
@@ -36,7 +38,6 @@ def evaluate_problem(problems, prob_id: int, source_path: str) -> list[dict]:
             })
         return results
 
-    binary_path = compile_result["binary_path"]
 
     # Run tests
     input_files = sorted(tests_dir.glob("*.in"))
