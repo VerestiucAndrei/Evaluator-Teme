@@ -29,7 +29,7 @@ class AdminApp:
         toolbar.pack(fill="x")
 
         # BACK BUTTON
-        btn_back = tk.Button(toolbar, text="Back to Evaluation", command=self.root.destroy)
+        btn_back = tk.Button(toolbar, text="Back to Evaluation", font=("Arial", 11, "bold"), command=self.root.destroy)
         btn_back.pack(side="left", padx=10)
 
         # ADD BUTTON
@@ -37,8 +37,7 @@ class AdminApp:
         btn_add.pack(side="left", padx=5)
 
         # ARCHIVE BUTTON
-        btn_archive = tk.Button(toolbar, text="View Archived Problems", font=("Arial", 11), 
-                                command=self._open_archive_window)
+        btn_archive = tk.Button(toolbar, text="View Archived Problems", font=("Arial", 11, "bold"), command=self._open_archive_window)
         btn_archive.pack(side="right", padx=5)
 
         # HEADER
@@ -53,6 +52,7 @@ class AdminApp:
         # PROBLEMS LIST
         self.canvas = tk.Canvas(self.root)
         self.scrollbar = tk.Scrollbar(self.root, orient="vertical", command=self.canvas.yview)
+        # using a frame inside the canvas so we don't work with coordinates
         self.scrollable_frame = tk.Frame(self.canvas)
 
         self.scrollable_frame.bind(
@@ -61,6 +61,7 @@ class AdminApp:
             lambda e: self.canvas.configure(scrollregion=self.canvas.bbox("all")) 
         )
 
+        # we tie the scrollbar to the canvas
         self.canvas.create_window((0, 0), window=self.scrollable_frame, anchor="nw")
         self.canvas.configure(yscrollcommand=self.scrollbar.set)
 
@@ -92,9 +93,6 @@ class AdminApp:
         actions_frame = tk.Frame(row_frame)
         actions_frame.pack(side="right", padx=5)
 
-        # btn_edit = tk.Button(actions_frame, text="Edit", width=8, command=lambda id=pb_id: self._edit_problem(id))
-        # btn_edit.pack(side="left", padx=2)
-
         btn_archive = tk.Button(actions_frame, text="Archive", width=8, command=lambda id=pb_id: self._archive_problem(id))
         btn_archive.pack(side="left", padx=2)
 
@@ -102,29 +100,6 @@ class AdminApp:
     def _archive_problem(self, prob_id):
         self.backend.archive_problem(prob_id)
         self._refresh_problem_list() 
-
-    # def _edit_problem(self, prob_id):
-    #     edit_pb_win = tk.Toplevel(self.root)
-    #     edit_pb_win.title("Edit problem")
-    #     edit_pb_win.geometry("700x500")
-
-    #     problem = self.backend.data[prob_id]
-
-    #     tk.Label(edit_pb_win, text="Title:", font=("Arial", 10, "bold")).pack(anchor="w", padx=20, pady=(10, 0))
-    #     entry_title = tk.Entry(edit_pb_win, width=50)
-    #     entry_title.insert(0, problem['title'])
-    #     entry_title.pack(anchor="nw", padx=20, pady=5)
-
-    #     tk.Label(edit_pb_win, text="Description:", font=("Arial", 10, "bold")).pack(anchor="w", padx=20, pady=(10, 0))
-    #     text_desc = scrolledtext.ScrolledText(edit_pb_win, height=7)
-    #     text_desc.insert(tk.END, problem['description'])
-    #     text_desc.pack(fill="x", padx=20, pady=5)
-
-    #     tk.Label(edit_pb_win, text="Restrictions / Specifications:", font=("Arial", 10, "bold")).pack(anchor="w", padx=20, pady=(10, 0))
-    #     text_specs = scrolledtext.ScrolledText(edit_pb_win, height=5)
-    #     text_specs.insert(tk.END, problem['specs'])
-    #     text_specs.pack(fill="x", padx=20, pady=5)
-  
 
     def _open_archive_window(self):
         archive_win = tk.Toplevel(self.root)
@@ -166,11 +141,11 @@ class AdminApp:
                 btn_frame = tk.Frame(row)
                 btn_frame.pack(side="right")
 
-                btn_restore = tk.Button(btn_frame, text="Restore", fg="blue", command=lambda pid=pb_id: restore_problem(pid))
+                btn_restore = tk.Button(btn_frame, text="Restore", fg="blue", command=lambda id=pb_id: restore_problem(id))
                 btn_restore.pack(side="left", padx=2)
 
                 # DELETE
-                btn_delete = tk.Button(btn_frame, text="Delete Forever", fg="red", command=lambda pid=pb_id: delete_forever(pid))
+                btn_delete = tk.Button(btn_frame, text="Delete Forever", fg="red", command=lambda id=pb_id: delete_forever(id))
                 btn_delete.pack(side="left", padx=2)
 
         def restore_problem(pb_id):
@@ -250,7 +225,8 @@ class AdminApp:
         btn_select_checker.pack(side="right")
 
         def save_problem():
-            title = entry_title.get().strip()
+            # normalizing the text from the form
+            title = entry_title.get().strip() 
             desc = text_desc.get("1.0", tk.END).strip()
             specs = text_specs.get("1.0", tk.END).strip()
 
@@ -267,8 +243,8 @@ class AdminApp:
                     title=title,
                     description=desc,
                     specs=specs,
-                    test_file_paths=self.temp_test_files,
-                    checker_source_path=self.temp_checker_path
+                    test_file_paths=self.temp_test_files, # list of the selected filed
+                    checker_source_path=self.temp_checker_path # selected checker path
                 )
                 
                 messagebox.showinfo("Success", "Problem added successfully!")

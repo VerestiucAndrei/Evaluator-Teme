@@ -8,4 +8,4 @@ def normalize_output(source_output: str) -> str:
     while lines and lines[-1] == "":
         lines.pop()
 
-    return "\n".join(lines)
+    return "\n".join(lines) 

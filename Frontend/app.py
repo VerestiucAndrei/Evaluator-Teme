@@ -38,10 +38,11 @@ class App:
         selection_frame = tk.LabelFrame(self.root, text=" Selection ", padx=10, pady=10)
         selection_frame.pack(fill="x", padx=20, pady=5)
 
+        # weight > 0 => the second column (index: 1) fills the empty space
         selection_frame.columnconfigure(1, weight=1)
 
         # PROBLEM SELECTION
-        tk.Label(selection_frame, text="Problem:").grid(row=0, column=0, sticky="e", padx=(10, 5))
+        tk.Label(selection_frame, text="Problem:").grid(row=0, column=0, sticky="w", padx=(10, 5))
         
         self.problem_menu = tk.OptionMenu(selection_frame, self.selected_problem_var, *self.problem_options)
         self.problem_menu.grid(row=0, column=1, padx=(0, 10), pady=5, sticky="ew")
@@ -59,7 +60,7 @@ class App:
         # PROBLEM DETAILS
         self.selected_problem_var.trace_add("write", self._update_description_text)
 
-        self.description_frame = tk.LabelFrame(self.root, text = "Problem description", padx=10, pady=10)
+        self.description_frame = tk.LabelFrame(self.root, text = " Problem description ", padx=10, pady=10)
         self.description_frame.pack(fill="both", padx=20, pady=10)
 
         self.description_txt = scrolledtext.ScrolledText(self.description_frame, height=20)
@@ -80,7 +81,6 @@ class App:
         tk.Label(header, text="Test", width=10, font=("Arial", 10, "bold")).pack(side="left")
         tk.Label(header, text="Message", width=40, font=("Arial", 10, "bold"), anchor="w").pack(side="left")
         tk.Label(header, text="Score", width=10, font=("Arial", 10, "bold")).pack(side="left")
-
         self.score_label = tk.Label(header, text=f"Total Score:", width=10, font=("Arial", 10, "bold"))
         self.score_label.pack(side="right", fill='x', expand=True)
 
@@ -98,6 +98,7 @@ class App:
         if not self.problem_options:
             self.problem_options = ['No problem found!'] 
         else:
+            # sorting by the id as an int, not as a string so we avoid things like "2" > "10"
             self.problem_options.sort(key=lambda x: int(x.split(':')[0]))
 
         # checking for the init
@@ -136,21 +137,36 @@ class App:
         self.description_txt.config(state='disabled') # making the text read only
 
     def _get_test_example(self, pb_id):
+        # finds a i/o pair to be used as an example in the problem description
         test_folder = os.path.join(backend_path, "tests_data", str(pb_id))
-
-        path_in = os.path.join(test_folder, '1.in')
-        path_out = os.path.join(test_folder, '1.out')
 
         input_text = "No input example."
         output_text = "No output example."
 
-        if os.path.exists(path_in):
-            with open(path_in, 'r') as f:
-                input_text = f.read()
+        if os.path.exists(test_folder):
+            files = os.listdir(test_folder)
+            valid_ids = []
+
+            for f in files:
+                if f.endswith('.in'):
+                    name = f.replace('.in', '')
+                    curr_id = int(name)
+                    expected_out_path = os.path.join(test_folder, f"{name}.out")
+                        
+                    if os.path.exists(expected_out_path):
+                        valid_ids.append(curr_id)
+            
+            if valid_ids:
+                min_id = min(valid_ids)
+
+                path_in = os.path.join(test_folder, f'{min_id}.in')
+                path_out = os.path.join(test_folder, f'{min_id}.out')
+
+                with open(path_in, 'r') as f:
+                    input_text = f.read()
                 
-        if os.path.exists(path_out):
-            with open(path_out, 'r') as f:
-                output_text = f.read()
+                with open(path_out, 'r') as f:
+                    output_text = f.read()
 
         return input_text, output_text
 
@@ -180,30 +196,38 @@ class App:
             return
 
         selected_problem = self.selected_problem_var.get()
-        selected_problem = int(selected_problem.split(':')[0])
+        selected_problem_id = int(selected_problem.split(':')[0])
         results = evaluate_problem(
             self.backend,
-            selected_problem,
+            selected_problem_id,
             source_path
         )
 
         for widget in self.rows_container.winfo_children():
             widget.destroy()
-        
+
         final_score = 0
         for t, m, s in results:
             final_score += s
+            text_color = "green" if s else "red"
 
             row = tk.Frame(self.rows_container)
             row.pack(fill="x", pady=2)
             tk.Label(row, text=t, width=10).pack(side="left")
-            tk.Label(row, text=m, width=40, anchor="w").pack(side="left")
+            tk.Label(row, text=m, width=40, anchor="w", fg=text_color).pack(side="left")
             tk.Label(row, text=f"{s}p", width=10).pack(side="left")
 
         if final_score >= 99.9:
             final_score = 100
-            
-        self.score_label.config(text=f"Total Score: {final_score:.2f}p")
+
+        if final_score <= 25:
+            text_color = "red"
+        elif final_score < 99.9:
+            text_color = "yellow"
+        else:
+            text_color = "green"
+        
+        self.score_label.config(text=f"Total Score: {final_score:.2f}p", fg=text_color)
 
 if __name__ == "__main__":
     root = tk.Tk()

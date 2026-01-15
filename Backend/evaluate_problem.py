@@ -9,7 +9,7 @@ from validate_source import validate_cpp_source
 
 def evaluate_problem(problems, prob_id: int, source_path: str) -> list[tuple]:
     """
-    Returneaza o lista de tupluri: [("Test 1", "Accepted", "10.0p"), ...]
+    Returneaza o lista de tupluri: [("Test 1", "Accepted", 10.0), ...]
     """
     results = []
 
@@ -50,7 +50,7 @@ def evaluate_problem(problems, prob_id: int, source_path: str) -> list[tuple]:
             results.append((
                 f"Test {i}",
                 "Forbidden library used",
-                "0p"
+                0
             ))
         return results
     
@@ -64,7 +64,7 @@ def evaluate_problem(problems, prob_id: int, source_path: str) -> list[tuple]:
             results.append((
                 f"Test {i}", 
                 "Compilation Error", 
-                "0p"
+                0
             ))
         return results
 

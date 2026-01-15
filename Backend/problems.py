@@ -16,7 +16,7 @@ class Problems:
 
     # Relate data reuploads the data from the JSON files
     # It's useful when the admin modified the files
-    def _reload_data(self): 
+    def _reload_data(self) -> None: 
         self.data = self._load_json(self.active_path)
         self.archived_data = self._load_json(self.archived_path)
 
