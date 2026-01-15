@@ -3,7 +3,7 @@ def normalize_output(source_output: str) -> str:
     
     lines = source_output.splitlines()
     for line in lines:
-        line.rstrip()  # Removes empty spaces at the end of each line
+        line = line.rstrip()  # Removes empty spaces at the end of each line
     
     while lines and lines[-1] == "":
         lines.pop()

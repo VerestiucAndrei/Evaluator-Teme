@@ -1,0 +1,10 @@
+[
+    {
+        "id": 3,
+        "title": "sudoku",
+        "description": "Sudoku",
+        "specs": "Fi\u0219ierul de ie\u0219ire va con\u021bine o matrice 9 x 9 (c\u00e2te 9 elemente pe c\u00e2te o linie a fi\u015fierului, fiecare element fiind separat printr-un spa\u0163iu), reprezent\u00e2nd solu\u0163ia puzzle-ului din fi\u015fierul de intrare.",
+        "checker_script": null,
+        "test_count": 1
+    }
+]
